@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>N2 単語ミニテスト</title>
+  <style>
+    body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN",
+    "Yu Gothic", "Microsoft JhengHei", sans-serif;
+  background: #f5f5f7;
+  color: #333;
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+}
+
+.app {
+  max-width: 960px;
+  width: 100%;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+  padding: 24px 28px 32px;
+  box-sizing: border-box;
+}
+
+h1 {
+  font-size: 1.6rem;
+  margin: 0 0 4px;
+  letter-spacing: 0.06em;
+}
+
+.subtitle {
+  font-size: 0.9rem;
+  color: #777;
+  margin-bottom: 16px;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ffe9f0;
+  color: #c94b83;
+  margin-bottom: 12px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.controls-left {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+button {
+  border: none;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  background: #ffb7c5;
+  color: #333;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.2s ease;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+button:hover {
+  background: #ff9fb3;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+}
+
+button.secondary {
+  background: #e4e7fb;
+  box-shadow: none;
+}
+
+button.secondary:hover {
+  background: #d4d8ff;
+}
+
+.question-list {
+  margin-top: 12px;
+}
+
+.question-card {
+  background: #fafafa;
+  border-radius: 14px;
+  padding: 10px 14px 12px;
+  margin-bottom: 10px;
+  border: 1px solid #f0f0f0;
+}
+
+.q-header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.q-number {
+  font-size: 0.85rem;
+  color: #999;
+  min-width: 36px;
+}
+
+.q-word {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.q-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 6px 10px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.q-label {
+  font-size: 0.75rem;
+  color: #777;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 6px 8px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  font-size: 0.9rem;
+  outline: none;
+  background: #fff;
+}
+
+input[type="text"]:focus {
+  border-color: #ff9fb3;
+  box-shadow: 0 0 0 2px rgba(255, 159, 179, 0.25);
+}
+
+.result {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px dashed #ddd;
+  font-size: 0.9rem;
+}
+
+.score-line {
+  margin-bottom: 8px;
+}
+
+.mistake-list {
+  margin-top: 8px;
+}
+
+.mistake-item {
+  background: #fff7f8;
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border: 1px solid #ffd8de;
+}
+
+.mistake-item strong {
+  color: #c94b83;
+}
+
+.note {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: #999;
+}
+
+@media (max-width: 640px) {
+  .app {
+    padding: 18px 16px 24px;
+  }
+  .q-inputs {
+    grid-template-columns: 1fr;
+  }
+}
+  </style>
+</head>
+<body>
+  
+  <div class="app">
+    <div class="badge">N2 単語テスト · 日系ミニ練習</div>
+    <h1>N2 單字測驗</h1>
+    <div class="subtitle">
+      題型：看到日文單字 → 輸入<span style="font-weight:600;">假名＋中文意思</span>，每次隨機出 10 題。
+    </div>
+
+    <div class="controls">
+      <div class="controls-left">
+        <span id="question-count"></span>
+      </div>
+      <div class="controls-right">
+        <button class="secondary" id="regen-btn">重新出題（換一組 10 題）</button>
+        <button id="submit-btn">交卷 / 看成績</button>
+      </div>
+    </div>
+
+    <div class="question-list" id="question-list"></div>
+
+    <div class="result" id="result" style="display:none;"></div>
+
+    <div class="note">
+      ✨ 小提醒：<br/>
+      ・假名請用「平假名」輸入，例如：才能 → さいのう。<br/>
+      ・中文意思不用太教科書，只要包含正確關鍵字，就會判定為正確。<br/>
+      ・想增加單字時，只要在 <code>wordBank</code> 裡照格式加一行即可。
+    </div>
+  </div>
+  <script>
+  document.addEventListener('DOMContentLoaded', function () { 
+      // 單字庫：先放入我們一起用過的 N2 單字
+  // 之後你可以繼續把 PDF 的其他單字加進來
+  const wordBank = [
+
+    // --- 2025.07 ---
+    { kanji: "才能", reading: "さいのう", meanings: ["才能", "才華", "天分"] },
+    { kanji: "辛い", reading: "からい", meanings: ["辣", "辛辣", "痛苦"] },
+    { kanji: "刑事", reading: "けいじ", meanings: ["刑事", "刑警"] },
+    { kanji: "起床", reading: "きしょう", meanings: ["起源", "由來"] },
+    { kanji: "収まる", reading: "おさまる", meanings: ["平息", "收斂", "結束"] },
+    { kanji: "湿る", reading: "しめる", meanings: ["潮濕", "變濕"] },
+    { kanji: "傾向", reading: "けいこう", meanings: ["潮濕", "變濕"] },
+    { kanji: "視察", reading: "しさつ", meanings: ["視線", "目光"] },
+    { kanji: "削る", reading: "けずる", meanings: ["傾斜", "偏向"] },
+    { kanji: "施設", reading: "しせつ", meanings: ["設施", "機構"] },
+    { kanji: "教育的", reading: "きょういくてき", meanings: ["教育相關的", "有教育性"] },
+    { kanji: "づらい", reading: "づらい", meanings: ["難以"] },
+    { kanji: "悪条件", reading: "あくじょうけん", meanings: ["惡劣條件"] },
+    { kanji: "誓う", reading: "ちかう", meanings: ["發誓"] },
+    { kanji: "一時的", reading: "いちじてき", meanings: ["暫時地"] },
+
+    // --- 2025.03 ---
+    { kanji: "関与", reading: "かんよ", meanings: ["參與", "涉入"] },
+    { kanji: "べたべた", reading: "べたべた", meanings: ["黏黏", "膩在一起"] },
+    { kanji: "反則", reading: "はんそく", meanings: ["犯規"] },
+    { kanji: "追い払う", reading: "おいはらう", meanings: ["驅趕", "趕走"] },
+    { kanji: "スタイル", reading: "すたいる", meanings: ["風格", "樣式"] },
+    { kanji: "妙", reading: "みょう", meanings: ["奇妙", "不可思議"] },
+    { kanji: "相当", reading: "そうとう", meanings: ["相當", "頗為"] },
+    { kanji: "喧しい", reading: "やかましい", meanings: ["吵鬧的", "喧鬧的"] },
+    { kanji: "帰省", reading: "きせい", meanings: ["返鄉", "回家探親"] },
+    { kanji: "いきなり", reading: "いきなり", meanings: ["突然"] },
+    { kanji: "潰す", reading: "つぶす", meanings: ["壓壞", "毀掉"] },
+    { kanji: "粗末", reading: "そまつ", meanings: ["粗糙", "簡陋", "疏忽"] },
+    { kanji: "和やか", reading: "なごやか", meanings: ["和氣", "融洽"] },
+    { kanji: "愛着", reading: "あいちゃく", meanings: ["依戀", "感情依附"] },
+
+    // --- 2024.12 ---
+    { kanji: "優秀", reading: "ゆうしゅう", meanings: ["優秀"] },
+    { kanji: "迷う", reading: "まよう", meanings: ["困擾", "麻煩"] },
+    { kanji: "背骨", reading: "せぼね", meanings: ["脊椎"] },
+    { kanji: "実践", reading: "じっせん", meanings: ["實踐"] },
+    { kanji: "衣装", reading: "いしょう", meanings: ["服裝"] },
+    { kanji: "警備", reading: "けいび", meanings: ["警備", "戒備"] },
+    { kanji: "避難", reading: "ひなん", meanings: ["避難", "逃生"] },
+    { kanji: "敬う", reading: "うやまう", meanings: ["尊重","敬重"] },
+    { kanji: "受講", reading: "じゅこう", meanings: ["上課", "受課"] },
+    { kanji: "厚かましい", reading: "あつかましい", meanings: ["厚臉皮", "無恥"] },
+    { kanji: "完了", reading: "かんりょう", meanings: ["結束","完畢"] },
+    { kanji: "衰える", reading: "おとろえる", meanings: ["衰弱", "衰落"] },
+    { kanji: "省略", reading: "しょうりゃく", meanings: ["省略"] },
+    { kanji: "思い込む", reading: "おもいこむ", meanings: ["認定","以為"] },
+    
+    // --- 2021.07（此頁）---
+    { kanji: "口調", reading: "くちょう", meanings: ["語氣", "腔調"] },
+    { kanji: "役目", reading: "やくめ", meanings: ["任務", "職責"] },
+    { kanji: "図々しい", reading: "ずうずうしい", meanings: ["無恥", "厚臉皮"] },
+    { kanji: "ガイド", reading: "-", meanings: ["導遊", "導覽", "指南"] },
+    { kanji: "修正", reading: "しゅうせい", meanings: ["修正", "更正"] },
+    { kanji: "徐々に", reading: "じょじょに", meanings: ["逐漸地"] },
+    { kanji: "剝げる", reading: "はげる", meanings: ["剝落", "脫落"] },
+    { kanji: "仕草", reading: "しぐさ", meanings: ["舉止", "動作"] },
+    { kanji: "薄める", reading: "うすめる", meanings: ["稀釋", "淡化"] },
+    { kanji: "充実", reading: "じゅうじつ", meanings: ["充實"] },
+    { kanji: "鮮明", reading: "せんめい", meanings: ["清晰", "鮮明"] },
+    { kanji: "麓", reading: "ふもと", meanings: ["山腳"] },
+    { kanji: "定年", reading: "ていねん", meanings: ["退休年齡"] },
+
+    // --- 2024.07（此頁）---
+    { kanji: "詳細", reading: "しょうさい", meanings: ["詳細", "仔細"] },
+    { kanji: "分析", reading: "ぶんせき", meanings: ["分析"] },
+    { kanji: "絡まる", reading: "からまる", meanings: ["纏住", "糾纏", "錯綜複雜"] },
+    { kanji: "農薬", reading: "のうやく", meanings: ["農藥"] },
+    { kanji: "鮮やか", reading: "あざやか", meanings: ["鮮豔", "鮮明"] },
+    { kanji: "志望", reading: "しぼう", meanings: ["志願"] },
+    { kanji: "短編", reading: "たんぺん", meanings: ["短篇"] }, 
+    { kanji: "散る", reading: "ちる", meanings: ["凋落", "分散", "散開"] },
+    { kanji: "柔らかい", reading: "やわらかい", meanings: ["柔軟的", "柔和的"] },
+    { kanji: "疲労", reading: "ひろう", meanings: ["疲勞"] },
+    { kanji: "読書離れ", reading: "どくしょばなれ", meanings: ["遠離讀書", "不愛閱讀"] },  
+    { kanji: "もてなす", reading: "-", meanings: ["款待", "招待"] },
+    { kanji: "通過", reading: "つうか", meanings: ["通過", "經過"] },
+    { kanji: "インパクト", reading: "-", meanings: ["影響", "衝擊"] },
+    { kanji: "報道", reading: "ほうどう", meanings: ["報導"] },
+
+    // --- 2024.07（此頁） ---
+    { kanji: "多大", reading: "ただい", meanings: ["很大", "極大", "重大"] },
+    { kanji: "溶け込む", reading: "とけこむ", meanings: ["融入", "融合"] },
+    { kanji: "そそっかしい", reading: "そそっかしい", meanings: ["冒失", "粗率的", "不小心"] },
+    { kanji: "おおよそ", reading: "おおよそ", meanings: ["大概", "大致"] },
+    { kanji: "行儀", reading: "ぎょうぎ", meanings: ["禮儀", "舉止"] },
+    { kanji: "威張る", reading: "いばる", meanings: ["傲慢", "擺架子", "自大"] },
+    { kanji: "収納", reading: "しゅうのう", meanings: ["收納", "收藏"] },
+    { kanji: "不平", reading: "ふへい", meanings: ["不滿", "抱怨"] },
+    { kanji: "共有", reading: "きょうゆう", meanings: ["共有"] },
+    { kanji: "鋭い", reading: "するどい", meanings: ["敏銳的", "尖銳的"] },
+    { kanji: "はきはき", reading: "はきはき", meanings: ["俐落", "清楚明快（回答）"] },
+    { kanji: "鑑賞", reading: "かんしょう", meanings: ["鑑賞"] },
+    { kanji: "着々", reading: "ちゃくちゃく", meanings: ["一步步地", "穩扎穩打"] },
+
+      // --- 2023.12（此頁） ---
+    { kanji: "腕", reading: "うで", meanings: ["手臂"] },
+    { kanji: "善良", reading: "ぜんりょう", meanings: ["善良"] },
+    { kanji: "幼い", reading: "おさない", meanings: ["年幼的", "幼小"] },
+    { kanji: "削除", reading: "さくじょ", meanings: ["刪除"] },
+    { kanji: "平等", reading: "びょうどう", meanings: ["平等"] },
+    { kanji: "管理", reading: "かんり", meanings: ["管理"] },
+    { kanji: "研修", reading: "けんしゅう", meanings: ["研修", "訓練"] }, // ← 修正：不是継続
+    { kanji: "絶えず", reading: "たえず", meanings: ["不斷", "連續不斷"] }, // ← 你原本漏掉
+    { kanji: "投票", reading: "とうひょう", meanings: ["投票"] },
+    { kanji: "抱える", reading: "かかえる", meanings: ["抱著（物品）", "懷抱（心事）", "承擔"] },
+    { kanji: "対抗心", reading: "たいこうしん", meanings: ["對抗的心情", "競爭心"] }, // ← 修不是対抗
+    { kanji: "諸手続き", reading: "しょてつづき", meanings: ["所有手續"] },
+    { kanji: "二人連れ", reading: "ふたりづれ", meanings: ["兩人一起行動", "兩人一夥"] }, // ← 你原本漏掉
+    { kanji: "話題", reading: "わだい", meanings: ["話題"] },
+    { kanji: "後悔", reading: "こうかい", meanings: ["後悔"] },
+
+    // --- 2023.12（此頁） ---
+    { kanji: "リハーサル", reading: "-", meanings: ["彩排", "預演"] },
+    { kanji: "特定", reading: "とくてい", meanings: ["特定"] },
+    { kanji: "かさかさ", reading: "-", meanings: ["乾燥", "沙沙的", "乾巴巴"] },
+    { kanji: "真似", reading: "まね", meanings: ["模仿"] },
+    { kanji: "盛り上がる", reading: "もりあがる", meanings: ["炒熱氣氛", "熱鬧起來"] },
+    { kanji: "各自", reading: "かくじ", meanings: ["各自"] },
+    { kanji: "仕上げる", reading: "しあげる", meanings: ["完成", "做完"] },
+    { kanji: "深刻", reading: "しんこく", meanings: ["嚴重", "嚴肅"] },
+    { kanji: "同僚", reading: "どうりょう", meanings: ["同事"] },
+    { kanji: "俯く", reading: "うつむく", meanings: ["低頭"] },
+    { kanji: "廃止", reading: "はいし", meanings: ["廢止"] },
+    { kanji: "腫れる", reading: "はれる", meanings: ["腫起來"] },
+    { kanji: "上達", reading: "じょうたつ", meanings: ["進步", "有長進"] },
+    { kanji: "暮れ", reading: "くれ", meanings: ["年末", "季末", "黃昏"] },
+    { kanji: "残高", reading: "ざんだか", meanings: ["餘額"] },
+
+    // --- 2023.07（此頁） ---
+    { kanji: "運賃", reading: "うんちん", meanings: ["運費", "交通費"] },
+    { kanji: "乱れる", reading: "みだれる", meanings: ["散亂", "混亂", "凌亂"] },
+    { kanji: "模範", reading: "もはん", meanings: ["模範"] },
+    { kanji: "険しい", reading: "けわしい", meanings: ["險峻", "陡峭", "嚴峻"] },
+    { kanji: "握手", reading: "あくしゅ", meanings: ["握手"] },
+    { kanji: "布", reading: "ぬの", meanings: ["布"] },
+    { kanji: "福祉", reading: "ふくし", meanings: ["福利", "福祉"] },
+    { kanji: "捨てる", reading: "すてる", meanings: ["丟棄", "捨棄"] },   // ← 你原本少放這個！已補上
+    { kanji: "機嫌", reading: "きげん", meanings: ["心情", "情緒"] },
+    { kanji: "損失", reading: "そんしつ", meanings: ["損失"] },
+    { kanji: "無回答", reading: "むかいとう", meanings: ["未回答"] },
+    { kanji: "日本風", reading: "にほんふう", meanings: ["日本風", "日式"] },
+    { kanji: "壁際", reading: "かべぎわ", meanings: ["牆角", "牆邊"] },   // ← 你原本漏掉！已補上
+    { kanji: "誤解", reading: "ごかい", meanings: ["誤解"] },
+    { kanji: "好調", reading: "こうちょう", meanings: ["順利", "良好"] },
+
+    // --- 2023.07（此頁） ---
+    { kanji: "頼もしい", reading: "たのもしい", meanings: ["可靠的", "值得信賴的"] },
+    { kanji: "節約", reading: "せつやく", meanings: ["節約", "節省"] },
+    { kanji: "飛びつく", reading: "とびつく", meanings: ["撲向", "撲上去", "跳上去"] },
+    { kanji: "求人", reading: "きゅうじん", meanings: ["招人", "徵才"] },
+    { kanji: "こそこそ", reading: "-", meanings: ["偷偷地", "鬼鬼祟祟"] },
+    { kanji: "惜しい", reading: "おしい", meanings: ["可惜"] },
+    { kanji: "テンポ", reading: "-", meanings: ["節奏", "拍子"] },
+    { kanji: "忽ち", reading: "たちまち", meanings: ["瞬間", "立刻", "馬上"] },
+    { kanji: "概要", reading: "がいよう", meanings: ["概要", "大略"] },
+    { kanji: "油断", reading: "ゆだん", meanings: ["粗心大意", "疏忽"] },
+    { kanji: "早期", reading: "そうき", meanings: ["提前", "早期"] },
+    { kanji: "偉大", reading: "いだい", meanings: ["偉大"] },
+    { kanji: "印", reading: "しるし", meanings: ["記號", "標記", "象徵"] },
+    { kanji: "続出", reading: "ぞくしゅつ", meanings: ["接連發生"] },
+    { kanji: "妊娠", reading: "にんしん", meanings: ["懷孕"] },
+    // --- 2022.12（此頁） ---
+    { kanji: "警備", reading: "けいび", meanings: ["警備", "警戒"] },
+    { kanji: "刺激", reading: "しげき", meanings: ["刺激"] },
+    { kanji: "外れる", reading: "はずれる", meanings: ["脫落", "脫離", "偏離"] },
+    { kanji: "世間", reading: "せけん", meanings: ["世間", "社會"] },
+    { kanji: "勇ましい", reading: "いさましい", meanings: ["勇敢", "勇猛"] },
+    { kanji: "俳優", reading: "はいゆう", meanings: ["演員（男性）"] },
+    { kanji: "離れる", reading: "はなれる", meanings: ["離開", "遠離"] },
+    { kanji: "診断", reading: "しんだん", meanings: ["診斷"] },
+    { kanji: "等しい", reading: "ひとしい", meanings: ["相等", "等同"] },
+    { kanji: "制度", reading: "せいど", meanings: ["制度"] },
+    { kanji: "用心深い", reading: "ようじんぶかい", meanings: ["十分謹慎的", "小心謹慎"] },
+    { kanji: "団体", reading: "だんたい", meanings: ["團體", "團隊"] },
+    { kanji: "違反", reading: "いはん", meanings: ["違反"] },
+    { kanji: "設備", reading: "せつび", meanings: ["設備"] },
+    { kanji: "進出", reading: "しんしゅつ", meanings: ["進入", "擴張", "領域發展"] },
+    // --- 2022.12（此頁） ---
+    { kanji: "稀", reading: "まれ", meanings: ["稀少", "罕見"] },
+    { kanji: "苦情", reading: "くじょう", meanings: ["抱怨", "投訴"] },
+    { kanji: "ぎっしり", reading: "-", meanings: ["滿滿的", "塞滿的"] },
+    { kanji: "抱く", reading: "いだく", meanings: ["抱持", "懷抱（抽象或情感）"] },
+    { kanji: "テクニック", reading: "-", meanings: ["技術", "技巧"] },
+    { kanji: "書籍", reading: "しょせき", meanings: ["書籍"] },
+    { kanji: "一転", reading: "いってん", meanings: ["反轉", "急轉變"] },
+    { kanji: "尖る", reading: "とがる", meanings: ["尖利", "敏感", "緊張"] },
+    { kanji: "頑固", reading: "がんこ", meanings: ["頑固", "固執"] },
+    { kanji: "打ち合わせ", reading: "うちあわせ", meanings: ["籌備", "協商", "事前會議"] },
+    { kanji: "中断", reading: "ちゅうだん", meanings: ["中斷"] },
+    { kanji: "ベテラン", reading: "-", meanings: ["老手", "資深人士"] },
+    { kanji: "荒れる", reading: "あれる", meanings: ["變天", "狂暴", "荒蕪", "失控"] },
+    // --- 2022.07 ---
+    { kanji: "記憶", reading: "きおく", meanings: ["記憶"] },
+    { kanji: "偉い", reading: "えらい", meanings: ["了不起", "偉大"] },
+    { kanji: "途端", reading: "とたん", meanings: ["一…就…", "剎那"] },
+    { kanji: "努める", reading: "つとめる", meanings: ["努力", "盡力"] },
+    { kanji: "素材", reading: "そざい", meanings: ["素材", "原料"] },
+    { kanji: "昇る", reading: "のぼる", meanings: ["上升", "登上"] },
+    { kanji: "垂直", reading: "すいちょく", meanings: ["垂直"] },
+    { kanji: "住居", reading: "じゅうきょ", meanings: ["住處"] },
+    { kanji: "備える", reading: "そなえる", meanings: ["具備","設置"] },
+    { kanji: "典型的", reading: "てんけいてき", meanings: ["典型的"] },
+    { kanji: "分野", reading: "ぶんや", meanings: ["領域","範圍"] },
+    { kanji: "価格", reading: "かかく", meanings: ["價格"] },
+    { kanji: "写真", reading: "しゃしん", meanings: ["照片"] },
+    { kanji: "交渉", reading: "こうしょう", meanings: ["交涉", "談判"] },
+    { kanji: "クリア", reading: "クリア", meanings: ["清空", "過關"] },
+
+    // --- 2022.07（此頁） ---
+    { kanji: "劣る", reading: "おとる", meanings: ["比不上", "遜色", "劣於"] },
+    { kanji: "劇的", reading: "げきてき", meanings: ["戲劇性的", "戲劇化"] },
+    { kanji: "接続", reading: "せつぞく", meanings: ["連接", "接續"] },
+    { kanji: "締め切る", reading: "しめきる", meanings: ["截止", "結束"] },
+    { kanji: "ぞろぞろ", reading: "ぞろぞろ", meanings: ["一個接一個", "絡繹不絕"] },
+    { kanji: "衝突", reading: "しょうとつ", meanings: ["衝撞", "衝突"] },
+    { kanji: "再三", reading: "さいさん", meanings: ["再三", "屢次"] },
+    { kanji: "出鱈目", reading: "でたらめ", meanings: ["胡說八道", "亂說"] },
+    { kanji: "勘定", reading: "かんじょう", meanings: ["結帳", "付款", "計算"] },
+    { kanji: "騒がしい", reading: "さわがしい", meanings: ["吵鬧", "喧囂", "吵鬧的"] },
+    { kanji: "温厚", reading: "おんこう", meanings: ["溫和", "厚道"] },
+    { kanji: "濁る", reading: "にごる", meanings: ["混濁", "變得不清楚"] },
+    { kanji: "生じる", reading: "しょうじる", meanings: ["產生", "發生"] },
+
+    // --- 2021.12 ---
+    { kanji: "情景", reading: "じょうけい", meanings: ["光景", "景象", "場景"] },
+    { kanji: "乏しい", reading: "とぼしい", meanings: ["缺乏的", "不足的"] },
+    { kanji: "介護", reading: "かいご", meanings: ["照護", "看護"] },
+    { kanji: "焦る", reading: "あせる", meanings: ["焦慮", "焦急"] },
+    { kanji: "賛否", reading: "さんぴ", meanings: ["贊成與否"] },
+    { kanji: "任せる", reading: "まかせる", meanings: ["委託", "交給"] },
+    { kanji: "勧誘", reading: "かんゆう", meanings: ["勸誘", "勸說"] },
+    { kanji: "順調", reading: "じゅんちょう", meanings: ["順利的", "順利"] },
+    { kanji: "積もる", reading: "つもる", meanings: ["堆積"] },
+    { kanji: "永久", reading: "えいきゅう", meanings: ["永久的", "永久"] },
+    { kanji: "同意見", reading: "どういけん", meanings: ["相同意見"] },
+    { kanji: "食べ頃", reading: "たべごろ", meanings: ["適合吃的季節"] },
+    { kanji: "仮登録", reading: "かりとうろく", meanings: ["臨時註冊"] },
+    { kanji: "ぎりぎり", reading: "-", meanings: ["勉勉強強", "勉強撐著", "勉強達標"] },
+    { kanji: "解約", reading: "かいやく", meanings: ["解約"] },
+
+    // --- 2021.12（截圖這一頁） ---
+    { kanji: "ニーズ", reading: "-", meanings: ["需求"] },
+    { kanji: "開設", reading: "かいせつ", meanings: ["開設"] },
+    { kanji: "格好", reading: "かっこう", meanings: ["樣子", "外型"] },
+    { kanji: "雇う", reading: "やとう", meanings: ["雇用"] },
+    { kanji: "思い切る", reading: "おもいきる", meanings: ["下決心", "徹底", "斷念"] },
+    { kanji: "最寄り", reading: "もより", meanings: ["最近的", "附近的"] },
+    { kanji: "レンタル", reading: "-", meanings: ["出租", "租借"] },
+    { kanji: "指図", reading: "さしず", meanings: ["指示", "指揮"] },
+    { kanji: "欠かせない", reading: "かかせない", meanings: ["不能缺少", "必不可少"] },
+    { kanji: "急激", reading: "きゅうげき", meanings: ["急遽", "劇烈"] },
+    { kanji: "漏れる", reading: "もれる", meanings: ["漏出", "洩漏"] },
+    { kanji: "傾向", reading: "けいこう", meanings: ["傾向", "趨勢"] },
+    { kanji: "さっさと", reading: "-", meanings: ["趕快", "迅速"] },
+    // --- 2021.07 ---
+    { kanji: "拡充", reading: "かくじゅう", meanings: ["擴充"] },
+    { kanji: "著しい", reading: "いちじるしい", meanings: ["明顯的"] },
+    { kanji: "声援", reading: "せいえん", meanings: ["聲援"] },
+    { kanji: "傾く", reading: "かたむく", meanings: ["傾向", "傾倒"] },
+    { kanji: "破片", reading: "はへん", meanings: ["碎片"] },
+    { kanji: "豊か", reading: "ゆたか", meanings: ["富足", "豐富"] },
+    { kanji: "乱暴", reading: "らんぼう", meanings: ["強勢", "有自信"] },
+    { kanji: "競う", reading: "きそう", meanings: ["競爭"] },
+    { kanji: "弱点", reading: "じゃくてん", meanings: ["弱點"] },
+    { kanji: "上昇", reading: "じょうしょう", meanings: ["上升"] },
+    { kanji: "タイミング", reading: "-", meanings: ["時機"] },
+    { kanji: "気軽", reading: "きがる", meanings: ["察覺"] },
+    { kanji: "添付", reading: "てんぷ", meanings: ["附加", "附上"] },
+    { kanji: "じろじろ", reading: "じろじろ", meanings: ["目不轉睛地看"] },
+
+    // --- 2021.07 結尾 ---ok
+    { kanji: "限界", reading: "げんかい", meanings: ["極限"] },
+    { kanji: "決意", reading: "けつい", meanings: ["決心"] },
+    { kanji: "失望", reading: "しつぼう", meanings: ["失望"] },
+    { kanji: "取りかかる", reading: "とりかかる", meanings: ["著手於"] },
+    { kanji: "人柄", reading: "ひとがら", meanings: ["人格", "品格"] },
+    { kanji: "案の定", reading: "あんのじょう", meanings: ["不出所料"] },
+    { kanji: "包む", reading: "くるむ", meanings: ["包", "捲"] },
+    { kanji: "引用", reading: "いんよう", meanings: ["引用"] },
+    { kanji: "ほっと", reading: "ほっと", meanings: ["放心"] },
+    { kanji: "展開", reading: "てんかい", meanings: ["展開"] },
+    { kanji: "妥当", reading: "だとう", meanings: ["妥當地"] },
+    { kanji: "底う", reading: "かばう", meanings: ["袒護"] }
+
+  ];
+
+
+  const NUM_QUESTIONS = 10;
+  let currentQuestions = [];
+
+  function shuffle(array) {
+    const arr = array.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function pickRandomQuestions() {
+    const shuffled = shuffle(wordBank);
+    return shuffled.slice(0, Math.min(NUM_QUESTIONS, shuffled.length));
+  }
+
+  function renderQuestions() {
+    const container = document.getElementById("question-list");
+    container.innerHTML = "";
+    currentQuestions.forEach((item, index) => {
+      const card = document.createElement("div");
+      card.className = "question-card";
+
+      const header = document.createElement("div");
+      header.className = "q-header";
+
+      const num = document.createElement("div");
+      num.className = "q-number";
+      num.textContent = `Q${index + 1}.`;
+
+      const word = document.createElement("div");
+      word.className = "q-word";
+      word.textContent = item.kanji;
+
+      header.appendChild(num);
+      header.appendChild(word);
+
+      const inputs = document.createElement("div");
+      inputs.className = "q-inputs";
+
+      // 假名
+      const readingLabel = document.createElement("div");
+      readingLabel.className = "q-label";
+      readingLabel.textContent = "讀音（假名）";
+
+      const readingInput = document.createElement("input");
+      readingInput.type = "text";
+      readingInput.dataset.index = index;
+      readingInput.dataset.field = "reading";
+
+      // 中文意思
+      const meaningLabel = document.createElement("div");
+      meaningLabel.className = "q-label";
+      meaningLabel.textContent = "中文意思";
+
+      const meaningInput = document.createElement("input");
+      meaningInput.type = "text";
+      meaningInput.dataset.index = index;
+      meaningInput.dataset.field = "meaning";
+
+      inputs.appendChild(readingLabel);
+      inputs.appendChild(readingInput);
+      inputs.appendChild(meaningLabel);
+      inputs.appendChild(meaningInput);
+
+      card.appendChild(header);
+      card.appendChild(inputs);
+      container.appendChild(card);
+    });
+
+    const countLabel = document.getElementById("question-count");
+    countLabel.textContent = `本次題目：${currentQuestions.length} 題（從單字庫共 ${wordBank.length} 筆中隨機抽出）`;
+
+    const resultDiv = document.getElementById("result");
+    resultDiv.style.display = "none";
+    resultDiv.innerHTML = "";
+  }
+
+  function normalize(str) {
+    return (str || "")
+      .trim()
+      .replace(/\s+/g, "")
+      .toLowerCase();
+  }
+
+  function checkAnswers() {
+    const inputs = document.querySelectorAll("input[type='text']");
+    const answers = {};
+
+    inputs.forEach((input) => {
+      const idx = input.dataset.index;
+      const field = input.dataset.field;
+      if (!answers[idx]) answers[idx] = {};
+      answers[idx][field] = input.value;
+    });
+
+    let correctCount = 0;
+    const mistakes = [];
+
+    currentQuestions.forEach((item, index) => {
+      const user = answers[index] || {};
+      const userReading = normalize(user.reading);
+      const userMeaning = normalize(user.meaning);
+
+      const correctReading = normalize(item.reading);
+
+      const readingCorrect = userReading.length > 0 && userReading === correctReading;
+
+      let meaningCorrect = false;
+      if (userMeaning.length > 0) {
+        for (const m of item.meanings) {
+          if (userMeaning.includes(normalize(m))) {
+            meaningCorrect = true;
+            break;
+          }
+        }
+      }
+
+      if (readingCorrect && meaningCorrect) {
+        correctCount++;
+      } else {
+        mistakes.push({
+          index: index + 1,
+          word: item.kanji,
+          correctReading: item.reading,
+          correctMeanings: item.meanings.join("、"),
+          userReading: user.reading || "",
+          userMeaning: user.meaning || ""
+        });
+      }
+    });
+
+    const resultDiv = document.getElementById("result");
+    resultDiv.style.display = "block";
+
+    const total = currentQuestions.length;
+    let html = "";
+    html += `<div class="score-line">🎯 成績：<strong>${correctCount} / ${total}</strong></div>`;
+
+    if (mistakes.length === 0) {
+      html += `<div>太強了！這一組 10 題你全部答對 🎉</div>`;
+    } else {
+      html += `<div>以下是需要再看一下的題目：</div>`;
+      html += `<div class="mistake-list">`;
+      mistakes.forEach((m) => {
+        html += `
+          <div class="mistake-item">
+            <div><strong>Q${m.index}. ${m.word}</strong></div>
+            <div>
+              你的回答：讀音＝「${m.userReading || "（空白）"}」、中文＝「${m.userMeaning || "（空白）"}」
+            </div>
+            <div>正確答案：讀音＝「${m.correctReading}」、中文例：${m.correctMeanings}</div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+    }
+
+    resultDiv.innerHTML = html;
+  }
+
+  function initQuiz() {
+    if (wordBank.length === 0) {
+      alert("目前單字庫是空的，請先在 wordBank 中加入單字資料。");
+      return;
+    }
+    currentQuestions = pickRandomQuestions();
+    renderQuestions();
+  }
+
+  document.getElementById("regen-btn").addEventListener("click", initQuiz);
+  document.getElementById("submit-btn").addEventListener("click", checkAnswers);
+
+  // 初始載入自動出第一組題目
+  initQuiz();
+  });
+  </script>
+</body>
+</html>
